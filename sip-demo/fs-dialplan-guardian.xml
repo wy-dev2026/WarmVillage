@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  平安守护外呼 IVR（FreeSWITCH 拨号计划）
+  放置位置：FreeSWITCH 安装目录/conf/dialplan/default/guardian.xml
+  说明：9001 是“外呼接听后等待按键”的入口，按键由 ESL 事件回收，再回传本项目回调接口。
+-->
+<include>
+  <extension name="guardian_ivr">
+    <condition field="destination_number" expression="^9001$">
+      <action application="answer"/>
+      <action application="sleep" data="300"/>
+      <!-- 提示音：两声短促蜂鸣，老人听到后按 1（我没事）或 2（要求助） -->
+      <action application="playback" data="tone_stream://%(400,200,880);%(200,0,0)"/>
+      <!-- 等待按键窗口 20 秒，DTMF 由 fs-gateway.js 通过 ESL 事件回收 -->
+      <action application="sleep" data="20000"/>
+      <action application="hangup"/>
+    </condition>
+  </extension>
+</include>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://java.sun.com/xml/ns/javaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
+         version="3.0">
+
+    <display-name>老旧小区社区智慧服务平台</display-name>
+    <description>red.war —— 原生 Servlet + JSP + MySQL，AI 平安守护核心</description>
+
+    <!-- 定时任务配置 -->
+    <context-param>
+        <param-name>guardian.dailyCallTime</param-name>
+        <param-value>09:00</param-value>
+    </context-param>
+    <context-param>
+        <param-name>guardian.dailyCallEnabled</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <context-param>
+        <param-name>ledger.dailyTime</param-name>
+        <param-value>23:30</param-value>
+    </context-param>
+    <context-param>
+        <param-name>ledger.weeklyTime</param-name>
+        <param-value>23:59</param-value>
+    </context-param>
+
+    <!-- 每日外呼通道：mock=模拟（默认演示）/ aliyun=阿里云语音单呼 / http=自建 CTI/SIP 网关 -->
+    <context-param>
+        <param-name>call.provider</param-name>
+        <param-value>mock</param-value>
+    </context-param>
+    <!-- 阿里云语音单呼：需已开通语音服务、TTS 模板审核通过、显号号码已报备 -->
+    <context-param>
+        <param-name>call.aliyun.accessKeyId</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>call.aliyun.accessKeySecret</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>call.aliyun.calledShowNumber</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>call.aliyun.ttsCode</param-name>
+        <param-value></param-value>
+    </context-param>
+    <!-- 自建网关：POST JSON {elderlyId,callNo,attempt,phone,name}，返回 2xx 视为已受理 -->
+    <context-param>
+        <param-name>call.http.url</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>call.http.token</param-name>
+        <param-value></param-value>
+    </context-param>
+    <!-- 外呼结果回调令牌：留空则不校验；配置后回调需带 X-Call-Token 请求头 -->
+    <context-param>
+        <param-name>call.callback.token</param-name>
+        <param-value></param-value>
+    </context-param>
+
+    <!-- 百度 OCR（可选）：留空则使用 Mock 识别，保证零成本演示 -->
+    <context-param>
+        <param-name>baidu.appId</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>baidu.apiKey</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>baidu.secretKey</param-name>
+        <param-value></param-value>
+    </context-param>
+
+    <!-- 第三方服务密钥一律不写入 war：优先读环境变量（WV_ 前缀 + 点转下划线 + 全大写），
+         其次 JVM 系统属性（-Dvision.apiKey=...），最后才回退到下方 context-param。
+         例如 vision.apiKey ← WV_VISION_APIKEY；asr.secretKey ← WV_ASR_SECRETKEY。
+         apiKey 留空时各模块自动使用 Mock/本地检索兜底，不影响零成本演示。 -->
+
+    <!-- 百度人体分析（跌倒检测视觉核验） -->
+    <context-param>
+        <param-name>vision.apiKey</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>vision.secretKey</param-name>
+        <param-value></param-value>
+    </context-param>
+
+    <!-- 百度文字识别（反诈截图检测） -->
+    <context-param>
+        <param-name>fraud.apiKey</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>fraud.secretKey</param-name>
+        <param-value></param-value>
+    </context-param>
+
+    <!-- 智能客服大模型（OpenAI 兼容接口，默认智谱 GLM-4-Flash） -->
+    <context-param>
+        <param-name>llm.baseUrl</param-name>
+        <param-value>https://open.bigmodel.cn/api/paas/v4/chat/completions</param-value>
+    </context-param>
+    <context-param>
+        <param-name>llm.apiKey</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>llm.model</param-name>
+        <param-value>glm-4-flash</param-value>
+    </context-param>
+
+    <!-- 语音识别（百度智能云 · 短语音识别） -->
+    <context-param>
+        <param-name>asr.apiKey</param-name>
+        <param-value></param-value>
+    </context-param>
+    <context-param>
+        <param-name>asr.secretKey</param-name>
+        <param-value></param-value>
+    </context-param>
+
+    <!-- CORS 白名单（逗号分隔），留空则仅放行本机 devServer 8081/8082 -->
+    <context-param>
+        <param-name>cors.allowedOrigins</param-name>
+        <param-value></param-value>
+    </context-param>
+
+    <session-config>
+        <session-timeout>60</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+    </session-config>
+
+    <welcome-file-list>
+        <welcome-file>index.html</welcome-file>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <!-- 为静态文本资源显式声明 UTF-8，避免浏览器在缺少 charset 时回退到系统 GBK 造成乱码 -->
+    <mime-mapping>
+        <extension>html</extension>
+        <mime-type>text/html;charset=UTF-8</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>js</extension>
+        <mime-type>text/javascript;charset=UTF-8</mime-type>
+    </mime-mapping>
+    <mime-mapping>
+        <extension>css</extension>
+        <mime-type>text/css;charset=UTF-8</mime-type>
+    </mime-mapping>
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/jsp/error.jsp?code=404</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/jsp/error.jsp?code=500</location>
+    </error-page>
+
+    <!-- 志愿服务与证书模块：/api/volunteer、/api/admin/volunteers、/api/certificates（由注解注册） -->
+</web-app>
